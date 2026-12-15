@@ -10,8 +10,13 @@ The live build is published as a Claude artifact; invite friends from its Share 
 
 ## The climb
 One level on repeat for now: push right through six mountain zones. Each ambush locks the arena until it's clear,
-the last one holds the Warden, and the summit flag loops the climb with tougher enemies. A wipe returns everyone to
+zone 4 is a machine gun nest you can take over (F) to hold off the next wave, the last zone holds the Warden, and the summit flag loops the climb with tougher enemies. A wipe returns everyone to
 the last checkpoint.
+
+## Story and library
+The climb opens on a short scene: a kung fu master leaves his wife to do his duty, and the players' fighters take
+shape from his spirit. Every forged fighter is saved to a shared library (artifact `db`, collection `fighters`,
+plus a localStorage copy) and can be picked to play again.
 
 ## Controls
 - A / D move, W or Space jump (double jump, hold for height), S drop through / fast fall
