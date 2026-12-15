@@ -22,6 +22,14 @@ with a name card, and when he is nearly beaten the kung fu master from the openi
 delivers the final blow. Each zone opens with a title card, and clearing one gives a short breather that heals you.
 Enemies hit with too many staggers in a row break free, so heavy spam no longer stun-locks them.
 
+## Bodies, beasts and combos
+Fighters can be one of four bodies: biped, beast (ears, snout, tail, claws), spirit (a legless floating wisp) or mech
+(boxy head, V-fin, armored joints). The forge picks one from the description; "Change body" cycles it.
+New enemies: ink hounds (fast four-legged lungers) and wraiths (floating casters you have to jump to reach).
+Combos: the 4th J on the ground is a spinning three-hit finisher, and the 4th J in the air is a diving two-hit finisher.
+A long combo builds Drive (10+ hits: 8% faster attacks, 25+: 15%). When two players hit the same enemy within a
+moment of each other they trigger a LINK strike for bonus damage and ultimate charge.
+
 ## Mastery and stats
 Your fighter grows on the way up: Initiate, then Adept (zone 2: light attacks crackle with energy), Master
 (zone 4: heavies and slams send energy waves across the ground and crack it) and Grandmaster (the Warden:
