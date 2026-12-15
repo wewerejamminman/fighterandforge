@@ -13,6 +13,20 @@ One level on repeat for now: push right through six mountain zones. Each ambush 
 zone 4 is a machine gun nest you can take over (F) to hold off the next wave, the last zone holds the Warden, and the summit flag loops the climb with tougher enemies. A wipe returns everyone to
 the last checkpoint.
 
+The sun sinks as you climb: it starts high in a pale sky and ends as a huge red sun behind a gate at the Warden,
+just before sunset, with light rays, drifting leaves and swaying grass.
+
+## Mastery and stats
+Your fighter grows on the way up: Initiate, then Adept (zone 2: light attacks crackle with energy), Master
+(zone 4: heavies and slams send energy waves across the ground and crack it) and Grandmaster (the Warden:
+bigger, two-way waves, energy slashes on lights, a glowing aura). Each rank also adds half a point to all four
+stats. In the forge you can shift the 12 stat points between Health, Power, Speed and Defense (1 to 5 each).
+
+## Scoreboard and hall of victories
+Type your name in the forge. Hold Tab for the live scoreboard; reaching the summit shows a victory board with
+each player's name, fighter, damage, KOs, best combo, parries and downs (MVP starred). Every summit is saved to
+the Hall of victories (artifact `db`, collection `victories`, plus a localStorage copy).
+
 ## Story and library
 The climb opens on a short scene: a kung fu master leaves his wife to do his duty, and the players' fighters take
 shape from his spirit. Every forged fighter is saved to a shared library (artifact `db`, collection `fighters`,
