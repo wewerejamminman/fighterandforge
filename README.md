@@ -8,6 +8,11 @@ special moves on a shared power budget, and the party fights waves of ink enemie
 The live build is published as a Claude artifact; invite friends from its Share menu
 (they need a claude.ai account). Opened anywhere else, the page runs in solo mode with the built-in forge.
 
+## The climb
+One level on repeat for now: push right through six mountain zones. Each ambush locks the arena until it's clear,
+the last one holds the Warden, and the summit flag loops the climb with tougher enemies. A wipe returns everyone to
+the last checkpoint.
+
 ## Controls
 - A / D move, W or Space jump (double jump, hold for height), S drop through / fast fall
 - J light combo, K heavy, L launcher (hold to rise with them)
