@@ -16,6 +16,12 @@ the last checkpoint.
 The sun sinks as you climb: it starts high in a pale sky and ends as a huge red sun behind a gate at the Warden,
 just before sunset, with light rays, drifting leaves and swaying grass.
 
+Seven zones now: after the gun nest and the wide arena comes the Ink Tide, a vertical climb up stacked ledges while
+ink rises from below (anyone it catches is lost; everyone left must reach the top ledge). The Warden crashes down
+with a name card, and when he is nearly beaten the kung fu master from the opening forms from the fighters' spirit and
+delivers the final blow. Each zone opens with a title card, and clearing one gives a short breather that heals you.
+Enemies hit with too many staggers in a row break free, so heavy spam no longer stun-locks them.
+
 ## Mastery and stats
 Your fighter grows on the way up: Initiate, then Adept (zone 2: light attacks crackle with energy), Master
 (zone 4: heavies and slams send energy waves across the ground and crack it) and Grandmaster (the Warden:
