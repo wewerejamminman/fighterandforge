@@ -62,6 +62,10 @@ button.go{width:100%;font-size:26px;background:var(--ink);color:var(--paper);mar
 .how h3{font:24px 'Permanent Marker',cursive;margin:6px 0}
 .keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px;font-size:15px}
 kbd{display:inline-block;min-width:26px;text-align:center;font:13px/1.6 Nunito,sans-serif;font-weight:900;border:2px solid var(--ink);border-bottom-width:4px;border-radius:6px;padding:0 6px;background:#fffdf7;margin-inline-end:4px}
+#sugg{position:fixed;inset:0;background:rgba(22,20,26,.72);display:none;place-items:center;z-index:7}
+#sugg .box{background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:22px;max-width:560px;width:calc(100% - 32px);box-shadow:8px 8px 0 var(--red)}
+#sugg h2{font:30px 'Permanent Marker',cursive;margin:0 0 6px}#sugg textarea{width:100%;min-height:110px;margin-top:8px}
+.suglist div{border-left:4px solid var(--ink);padding:4px 10px;margin:6px 0;background:rgba(255,255,255,.45)}.suglist small{color:var(--mute);display:block}
 #pause{position:fixed;inset:0;background:rgba(22,20,26,.72);display:none;place-items:center;z-index:6}
 #pause .box{background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:22px;max-width:640px;width:calc(100% - 32px);box-shadow:8px 8px 0 var(--red)}
 #pause h2{font:34px 'Permanent Marker',cursive;margin:0 0 10px}
@@ -127,9 +131,21 @@ kbd{display:inline-block;min-width:26px;text-align:center;font:13px/1.6 Nunito,s
       <p class="msg" id="hallmsg">Every summit your crew reaches is remembered here.</p>
       <div id="hall" class="hall"></div>
     </section>
+    <section class="libsec">
+      <h3 class="libh">Suggestion box</h3>
+      <p class="msg" id="sugmsg">Ideas from the crew, sent after each summit. <button id="sugOpen" style="font-size:14px;min-height:0;padding:6px 12px;margin-left:8px">Suggest something</button></p>
+      <div id="suglist" class="suglist"></div>
+    </section>
   </div>
 </div>
 
+<div id="sugg"><div class="box">
+  <h2>What should come next?</h2>
+  <p class="lede">You just topped the mountain. Got an idea, a gripe or a dream feature? It goes straight to the game's suggestion box, where the maker reads it.</p>
+  <textarea id="suggT" maxlength="500" placeholder="More bosses, a new zone, a move you wish you had…"></textarea>
+  <p id="suggMsg" class="msg"></p>
+  <div class="row"><button id="suggSend" class="pri">Send suggestion</button><button id="suggSkip">Not now</button></div>
+</div></div>
 <div id="pause"><div class="box">
   <h2>Paused (others keep fighting)</h2>
   <div class="keys">
@@ -364,6 +380,8 @@ const held={}, pressT={};
 const KEYMAP={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'jump',ArrowUp:'jump',Space:'jump',KeyS:'down',ArrowDown:'down',KeyJ:'light',KeyZ:'light',KeyK:'heavy',KeyX:'heavy',KeyL:'launch',KeyC:'launch',ShiftLeft:'dash',ShiftRight:'dash',KeyU:'ab0',KeyI:'ab1',KeyO:'ab2',Digit1:'ab0',Digit2:'ab1',Digit3:'ab2',KeyP:'ult',KeyQ:'ult',KeyE:'parry',Semicolon:'parry',KeyF:'use',Tab:'board'};
 let clock=0;
 addEventListener('keydown',e=>{
+  if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
+  if(suggOpen){if(e.code==='Escape')closeSugg();return}
   if(intro.on&&inGame){e.preventDefault();if(intro.t>.4){parts=[];rings=[];endIntro()}return}
   if(e.code==='Escape'&&inGame){togglePause();return}
   if(!inGame||paused) return;
@@ -1382,7 +1400,7 @@ function frame(now){
     for(const e of enemies.values()) stepPose(e.fig,enemyPose(e),dt,e.st===3||e.st===5);
     if(me){let tp=targetPose(me.down?'down':me.state,me.st,me.vx,0,me.x,WEAP[spec.wp].ranged);if(me.land>0)tp={...tp,dy:(tp.dy||0)+9*me.land/.12,l1:tp.l1+.5,k1:tp.k1+.8,l2:tp.l2+.3,k2:tp.k2+.8};stepPose(me.fig,tp,dt,!!ATK[me.state]||me.land>0);}
     if(me&&me.breathe>0&&!me.down){me.breathe-=dt;me.hp=Math.min(me.mhp,me.hp+me.mhp*.12*dt);if(Math.random()<.3)parts.push({x:me.x+rnd(-14,14),y:me.y-rnd(10,80),vx:0,vy:-1.2,life:.6,t:0,col:'#f3efe4',sz:2.5,g:-.01})}
-    checkTier(dt); stepFinale(dt); stepEntrance(dt); inkDraw=lerp(inkDraw,inkY(),1-Math.exp(-dt*(climbOn()?8:1.2)));
+    checkSugg(); checkTier(dt); stepFinale(dt); stepEntrance(dt); inkDraw=lerp(inkDraw,inkY(),1-Math.exp(-dt*(climbOn()?8:1.2)));
     sendPresence();
     if(intro.on) drawIntro(dt); else render(dt);
   }
@@ -1390,7 +1408,7 @@ function frame(now){
 }
 function step(dt){
   if(isHost) hostGame(dt);
-  if(me&&!paused) stepMe(dt); else if(me){me.vx*=.8}
+  if(me&&!paused&&!suggOpen) stepMe(dt); else if(me){me.vx*=.8}
   if(isHost) planEngage();
   for(const e of [...enemies.values()]){ if(isHost&&!FIN&&!(ENT&&ET[e.type].boss&&ENT.t<3)) aiStep(e,dt); if(enemies.has(e.id)) ePhys(e,dt) }
   separate(); stepProjs(dt);
@@ -1661,7 +1679,7 @@ renderHall();
 (async()=>{try{if(window.claude&&claude.use){const db=await claude.use('db');if(db){hallDb=db;
   db.collection('victories').onSnapshot(snap=>{const L=[];for(const d of (snap.docs||[])){try{const v=cleanWin(d.data());if(v)L.push(v)}catch(x){}}hallShared=L;$('hallmsg').textContent='Every summit your crew reaches is remembered here, for everyone on this page.';renderHall()},()=>{})}}}catch(e){}})();
 function drawBoard(c,w,h,dt){
-  const live=!!held.board&&!victory, V=victory;if(!live&&!(V&&G.ph==='goal'))return;
+  if(suggOpen)return;const live=!!held.board&&!victory, V=victory;if(!live&&!(V&&G.ph==='goal'))return;
   const rows=V?V.rows:boardRows();if(V)V.t+=dt;const a=V?clamp((V.t-1.2)/.6,0,1):1;if(a<=0)return;
   const bw=Math.min(760,w-40),rh=46,bh=150+rows.length*rh,x=w/2-bw/2,y=Math.max(70,h*.42-bh/2);
   c.save();c.globalAlpha=a;c.fillStyle=V?'rgba(22,10,18,.55)':'rgba(22,20,26,.25)';c.fillRect(0,0,w,h);
@@ -1676,6 +1694,28 @@ function drawBoard(c,w,h,dt){
     c.font='bold 18px Nunito';c.fillStyle='#16141a';[0,1,2,3,4].forEach(j=>{c.textAlign='right';c.fillText(String(r.sc[j]||0),cols[j+1][1],yy+27)})});
   if(V&&rows.length>1){c.textAlign='center';c.font='bold 13px Nunito';c.fillStyle='#c8102e';c.fillText('★ MVP: most damage dealt',w/2,y+bh-14)}
   c.restore()}
+
+// ================= suggestion box
+let suggOpen=false,suggShown='',sugShared=[],sugLocal=[];
+try{sugLocal=JSON.parse(localStorage.getItem('inkstorm.sugg')||'[]').filter(v=>v&&v.text)}catch(e){sugLocal=[]}
+function openSugg(){if(suggOpen)return;suggOpen=true;for(const k in held)held[k]=false;$('suggMsg').textContent='';$('suggT').value='';$('sugg').style.display='grid';setTimeout(()=>$('suggT').focus(),50)}
+function closeSugg(){suggOpen=false;$('sugg').style.display='none'}
+function cleanSug(v){if(!v||typeof v.text!=='string')return null;return{id:String(v.id||'').slice(0,40),at:num(v.at),pn:String(v.pn||'Player').slice(0,16),nm:String(v.nm||'').slice(0,20),text:v.text.slice(0,500),climb:R(clamp(num(v.climb),0,999))}}
+function renderSugs(){const el=$('suglist');el.textContent='';const seen=new Set(),L=[];for(const v of [...sugShared,...sugLocal.map(cleanSug)]){if(!v||seen.has(v.id))continue;seen.add(v.id);L.push(v)}L.sort((a,b)=>b.at-a.at);
+  if(!L.length){const p=document.createElement('p');p.className='msg';p.textContent='No suggestions yet.';el.appendChild(p);return}
+  for(const v of L.slice(0,20)){const d=document.createElement('div');d.textContent=v.text;const sm=document.createElement('small');sm.textContent=v.pn+(v.nm?' as '+v.nm:'')+' · '+new Date(v.at).toLocaleString();d.appendChild(sm);el.appendChild(d)}}
+$('suggSkip').onclick=closeSugg;
+$('sugOpen').onclick=()=>{openSugg()};
+$('suggSend').onclick=()=>{const t=$('suggT').value.trim();if(!t){$('suggMsg').textContent='Type an idea first, or press Not now.';return}
+  const id='s'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);const entry={id,at:Date.now(),pn:pName(),nm:spec?spec.nm:'',text:t.slice(0,500),climb:(victory?victory.loop:G.loop)+1};
+  sugLocal.unshift(entry);sugLocal=sugLocal.slice(0,50);try{localStorage.setItem('inkstorm.sugg',JSON.stringify(sugLocal))}catch(e){}
+  renderSugs();
+  if(hallDb){try{hallDb.doc('suggestions/'+id).set(entry).then(()=>{$('suggMsg').textContent='Sent. Thank you!';setTimeout(closeSugg,900)}).catch(()=>{$('suggMsg').textContent='Saved on this device, but the shared box refused it. Tell the maker in person!'})}catch(e){$('suggMsg').textContent='Saved on this device only.'}}
+  else{$('suggMsg').textContent='Saved on this device only (the shared box is not available here).';setTimeout(closeSugg,1600)}};
+renderSugs();
+(async()=>{try{if(window.claude&&claude.use){const db=await claude.use('db');if(db){
+  db.collection('suggestions').onSnapshot(snap=>{const L=[];for(const d of (snap.docs||[])){try{const v=cleanSug(d.data());if(v)L.push(v)}catch(x){}}sugShared=L;renderSugs()},()=>{})}}}catch(e){}})();
+function checkSugg(){if(victory&&G.ph==='goal'&&G.t>10&&inGame&&!paused){const k=G.loop+':'+victory.at;if(suggShown!==k){suggShown=k;openSugg()}}}
 
 // ================= flow
 function enterGame(){
