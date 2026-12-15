@@ -558,7 +558,7 @@ let inGame=false,paused=false,me=null;
 let enemies=new Map(),arrows=new Map();
 let projs=[],parts=[],texts=[],rings=[],bolts=[],beams=[],ghosts=[];
 let G={w:1,z:0,loop:0,ck:150,lk:null,ph:'idle',t:0,ep:0,k:0,q:[],nid:1,aid:1};
-let zoomK=1,isHost=true,hitstop=0,shake=0,camX=0,flashT=0,banner={t:0,txt:'',sub:''};
+let camFocus=null,zoomK=1,isHost=true,hitstop=0,shake=0,camX=0,flashT=0,banner={t:0,txt:'',sub:''};
 let hitSeq=0,hitsRing=[],fxSeq=0,fxRing=[];
 const lastHit={},lastFx={};
 const remotes=new Map();
@@ -570,7 +570,7 @@ const ET=[
   {n:'archer',hp:90,spd:2.2,sc:1,dmg:8,range:420,wind:.75,act:.05,rec:.45,cd:2.4,ranged:1,col:'#2b2433',acc:'hood',wp:'bow',guard:.15},
   {n:'brute',hp:400,spd:1.6,sc:1.45,dmg:17,range:95,wind:.9,act:.16,rec:.7,cd:1.9,box:[-100,-70,200,72],armor:55,col:'#141217',acc:'horns',wp:'hammer',guard:.3,charge:1},
   {n:'warden',hp:1700,spd:2.6,sc:2.0,dmg:19,range:150,wind:.85,act:.2,rec:.65,cd:1.3,box:[-150,-90,300,92],armor:90,boss:1,col:'#3a0d12',acc:'crown',wp:'scythe',guard:.35},
-  {n:'gunner',hp:150,spd:1.5,sc:1,dmg:6,range:1100,wind:.65,act:.75,rec:.5,cd:1.1,ranged:1,turret:1,col:'#2b2433',acc:'goggles',wp:'gun',armor:30,guard:0}
+  {n:'gunner',hp:150,spd:1.5,sc:1,dmg:6,range:1100,wind:1.05,act:.75,rec:.6,cd:1.9,ranged:1,turret:1,col:'#2b2433',acc:'goggles',wp:'gun',armor:30,guard:0}
 ];
 function newEnemy(ty,x,y){const T=ET[ty];return{id:0,type:ty,x,y,vx:0,vy:0,hp:T.hp,mhp:T.hp,face:1,st:0,stT:0,aid:0,cd:1+Math.random(),burn:0,poison:0,slow:0,stunDur:.4,jug:0,poise:T.armor||0,flash:0,predT:0,mv:0,fig:{},bounced:0,fl:0}}
 function makePlayer(s){
@@ -673,7 +673,8 @@ function onGameState(ng){
   if(!seenG){seenG={...ng}; if(me&&!isHost){me.x=(G.lk?G.lk[0]+80:G.ck)+rnd(0,60);me.y=GY-200} if(!intro.on)showBanner('Climb!','Fight your way to the summit');return}
   if(ng.ep!==seenG.ep){resetMe(true);showBanner(ng.loop!==seenG.loop?'Loop '+(ng.loop+1):'Back at the checkpoint',ng.loop!==seenG.loop?'The mountain grows meaner':'Regroup and try again')}
   else if(ng.ph!==seenG.ph||ng.z!==seenG.z){
-    if(ng.ph==='fight'){showBanner(ng.z===ZONES.length-1?'The Warden':ng.z===3?'Machine gun nest!':ng.z===4?'Here they come!':'Ambush!',ng.z===ZONES.length-1?'Guardian of the summit':ng.z===3?'Take out the gunner, then take the gun (F)':ng.z===4?'Hold the gun and mow them down':'Zone '+(ng.z+1)+' of '+ZONES.length)}
+    if(ng.ph==='fight'){if(ng.z===3)camFocus={t:0,x:TUR.x};
+      showBanner(ng.z===ZONES.length-1?'The Warden':ng.z===3?'Machine gun nest!':ng.z===4?'Here they come!':'Ambush!',ng.z===ZONES.length-1?'Guardian of the summit':ng.z===3?'Parry (E) his bullets or rush him, then take the gun (F)':ng.z===4?'Hold the gun and mow them down':'Zone '+(ng.z+1)+' of '+ZONES.length)}
     else if(ng.ph==='travel'&&seenG.ph==='fight'){if(me&&me.down)reviveMe(.5);showBanner('Clear!','Keep climbing →')}
     else if(ng.ph==='goal')showBanner('Summit reached!','Again, harder…');
     else if(ng.ph==='over')showBanner('Wiped out','Back to the checkpoint');
@@ -839,7 +840,7 @@ function enemyChecks(p){
     const key=e.id+':'+e.aid; if(p.hitBy.has(key)) continue;
     if(overlap(b,playerRect(p))){p.hitBy.add(key); if(p.state==='parry'&&p.st<.3){parryHit(e);continue} if(p.hitBy.size>60)p.hitBy=new Set([...p.hitBy].slice(-30)); hurtMe(enemyDmg(e),e.face*(ET[e.type].armor?9:6),-6)}
   }
-  for(const a of arrows.values()){ if(consumedArrows.has(a.id)) continue; if(a.x>p.x-14&&a.x<p.x+14&&a.y>p.y-80&&a.y<p.y){consumedArrows.add(a.id);arrows.delete(a.id); if(p.state==='parry'&&p.st<.3){parryArrow(a);continue}hurtMe(R(8*(1+.05*(G.w-1))),Math.sign(a.vx)*4,-3)} }
+  for(const a of arrows.values()){ if(consumedArrows.has(a.id)) continue; if(a.x>p.x-14&&a.x<p.x+14&&a.y>p.y-80&&a.y<p.y){consumedArrows.add(a.id);arrows.delete(a.id); if(p.state==='parry'&&p.st<.3){parryArrow(a);continue}hurtMe(R((a.b?4:8)*(1+.05*(G.w-1))),Math.sign(a.vx)*4,-3)} }
 }
 function enemyDmg(e){const T=ET[e.type];let d=T.dmg*(1+.05*(G.w-1));if((T.boss||T.charge)&&e.mv===1)d*=.85;return R(d)}
 function hurtMe(dmg,kx,ky){
@@ -1142,7 +1143,7 @@ function hostGame(dt){
   }else if(G.ph==='fight'){
     const np=1+remotes.size;
     while(G.q.length&&G.q[0].t<=G.t){const s=G.q.shift();const T=ET[s.ty];const side=s.side;
-      const e=newEnemy(s.ty,s.ty===4?TUR.x+28:(side?G.lk[1]-50:G.lk[0]+50),s.ty===4?GY:GY-280);e.id=G.nid++;const sc=(1+.45*(np-1))*(1+.3*G.loop)*(1+.06*G.z);e.mhp=e.hp=R(T.hp*sc);e.poise=T.armor||0;e.face=side?-1:1;e.st=s.ty===4?0:6;e.vx=s.ty===4?0:(side?-3:3);e.cd=1.2+Math.random();enemies.set(e.id,e)}
+      const e=newEnemy(s.ty,s.ty===4?TUR.x+28:(side?G.lk[1]-50:G.lk[0]+50),s.ty===4?GY:GY-280);e.id=G.nid++;const sc=(1+.45*(np-1))*(1+.3*G.loop)*(1+.06*G.z);e.mhp=e.hp=R(T.hp*sc);e.poise=T.armor||0;e.face=side?-1:1;e.st=s.ty===4?0:6;e.vx=s.ty===4?0:(side?-3:3);e.cd=s.ty===4?3.6:1.2+Math.random();enemies.set(e.id,e)}
     if(!G.q.length&&!enemies.size){G.ph='travel';G.lk=null;G.ck=ZONES[G.z].x+ARENA-200;G.z++;G.t=0;notifyG()}
     let alive=me&&!me.down; for(const r of remotes.values()) if(!r.down) alive=true;
     if(!alive&&me){G.ph='over';G.t=0;notifyG()}
@@ -1282,8 +1283,9 @@ function drawMountains(camX,vw){
 // ================= render
 function resize(){const dpr=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;if(cv.width!==R(w*dpr)||cv.height!==R(h*dpr)){cv.width=R(w*dpr);cv.height=R(h*dpr)}return{w,h,dpr}}
 function render(dt){
-  const {w,h,dpr}=resize(); zoomK=lerp(zoomK,me&&me.mount?.6:1,1-Math.exp(-dt*3)); const sc=h/VIEW_H*zoomK, vw=w/sc, oy=h-VIEW_H*sc;
-  if(me){me.look=lerp(me.look||0,clamp(me.vx*14,-110,110),1-Math.exp(-dt*3));let tx=clamp(me.mount?me.x-vw*(me.face>0?.22:.78):me.x-vw/2+me.look,0,Math.max(0,WORLD_W-vw));if(G.lk){const L0=G.lk[0],L1=G.lk[1];tx=L1-L0>vw?clamp(tx,L0,L1-vw):(L0+L1)/2-vw/2}camX=lerp(camX,tx,1-Math.exp(-dt*7))}
+  const {w,h,dpr}=resize(); let fw=0; if(camFocus){camFocus.t+=dt;const t=camFocus.t;fw=t<.6?t/.6:t<2.2?1:Math.max(0,1-(t-2.2)/.6);fw=fw*fw*(3-2*fw);if(t>2.8)camFocus=null}
+  zoomK=lerp(zoomK,lerp(me&&me.mount?.6:1,1.45,fw),1-Math.exp(-dt*(fw>0?6:3))); const sc=h/VIEW_H*zoomK, vw=w/sc, oy=h-VIEW_H*sc;
+  if(me){me.look=lerp(me.look||0,clamp(me.vx*14,-110,110),1-Math.exp(-dt*3));let tx=clamp(me.mount?me.x-vw*(me.face>0?.22:.78):me.x-vw/2+me.look,0,Math.max(0,WORLD_W-vw));if(G.lk){const L0=G.lk[0],L1=G.lk[1];tx=L1-L0>vw?clamp(tx,L0,L1-vw):(L0+L1)/2-vw/2} if(fw>0) tx=lerp(tx,camFocus.x-vw/2,fw);camX=lerp(camX,tx,1-Math.exp(-dt*7))}
   if(vw>WORLD_W) camX=-(vw-WORLD_W)/2;
   shake=Math.max(0,shake-dt*40); const sx=(Math.random()-.5)*shake, sy=(Math.random()-.5)*shake;
   cx.setTransform(dpr,0,0,dpr,0,0);
@@ -1314,6 +1316,8 @@ function render(dt){
     const pts=drawFig(cx,e.fig,{x:e.x,y:e.y,face:e.face,col:T.col,ac:T.boss?'#c8102e':'#8a1c1c',wp:T.wp||'fists',acc:T.acc||'none',sc:T.sc,flash:e.flash,eyes:'#e5372b',vx:e.vx,lw:T.armor?5.5:4.6});
     if(pts&&e.st===3&&!T.ranged){e.trail=e.trail||[];e.trail.push({p:weaponTip(pts,T.wp||'fists'),b:pts.h1,t:clock})}
     if(e.trail)drawTrail(cx,e.trail,'#e5372b');
+    if(e.type===4){ if(e.st===2){const k=clamp(e.stT/ET[4].wind,0,1);cx.save();cx.strokeStyle='#e5372b';cx.globalAlpha=.25+.6*k*(.6+.4*Math.sin(clock*40));cx.lineWidth=1+3*k;cx.beginPath();cx.moveTo(e.x+e.face*22,e.y-55);cx.lineTo(e.x+e.face*1100,e.y-55+(me?clamp((me.y-45)-(e.y-55),-200,200):0));cx.stroke();cx.restore()}
+      if(me&&!me.mount){cx.textAlign='center';cx.font='16px "Permanent Marker"';cx.lineJoin='round';cx.lineWidth=4;cx.strokeStyle='#f3efe4';cx.strokeText('Gunner',e.x,e.y-118);cx.fillStyle='#e5372b';cx.fillText('Gunner',e.x,e.y-118)} }
     if(e.st===9){cx.save();cx.strokeStyle='#6b6570';cx.lineWidth=4;cx.globalAlpha=.8;cx.beginPath();cx.arc(e.x+e.face*8*T.sc,e.y-48*T.sc,34*T.sc,e.face>0?-1:Math.PI-1,e.face>0?1:Math.PI+1);cx.stroke();cx.restore()}
     if(e.st===2&&!T.ranged){cx.fillStyle='#e5372b';cx.font='bold '+R(26*Math.min(1.4,T.sc))+'px Nunito';cx.textAlign='center';cx.fillText('!',e.x,e.y-110*T.sc)}
     if(e.fl&1||e.burn>0){if(Math.random()<.3)parts.push({x:e.x+rnd(-10,10),y:e.y-rnd(20,80)*T.sc,vx:0,vy:-1.5,life:.4,t:0,col:EL.fire,sz:3,g:-.02})}
